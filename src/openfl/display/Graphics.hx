@@ -1971,6 +1971,17 @@ import js.html.CanvasRenderingContext2D;
 					scaleY *= Math.sqrt(displayMatrix.c * displayMatrix.c + displayMatrix.d * displayMatrix.d);
 				}
 			}
+
+			// FIX: for scale9Grid objects, the canvas must be sized using the
+			// object's own local scale (design-space intent), not the full
+			// world transform scale (which includes the stage's fit-to-browser
+			// scale). toScale9Position() draws geometry sized to __owner.scaleX and __owner.scaleY,
+			// so the canvas must match that, not parentTransform's scale.
+			if (__owner.__worldScale9Grid != null)
+			{
+				scaleX = __owner.scaleX * pixelRatio;
+				scaleY = __owner.scaleY * pixelRatio;
+			}
 		}
 
 		#if openfl_disable_graphics_upscaling
