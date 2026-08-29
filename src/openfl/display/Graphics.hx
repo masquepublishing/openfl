@@ -1979,8 +1979,8 @@ import js.html.CanvasRenderingContext2D;
 			// so the canvas must match that, not parentTransform's scale.
 			if (__owner.__worldScale9Grid != null)
 			{
-				scaleX = __owner.scaleX * pixelRatio;
-				scaleY = __owner.scaleY * pixelRatio;
+				scaleX = Math.abs(__owner.scaleX) * pixelRatio;
+				scaleY = Math.abs(__owner.scaleY) * pixelRatio;
 			}
 		}
 
