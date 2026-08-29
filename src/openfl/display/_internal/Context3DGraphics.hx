@@ -88,12 +88,12 @@ class Context3DGraphics
 				{
 					if (isX)
 					{
-						tempScale9VerticesVector[i] = toScale9Position(vertices[i], scale9Grid.x, scale9Grid.width, bounds.width,
+						tempScale9VerticesVector[i] = toScale9Position(vertices[i], scale9Grid.x, scale9Grid.width, bounds.x, bounds.width,
 							graphics.__owner.scaleX) / Math.abs(graphics.__owner.scaleX);
 					}
 					else
 					{
-						tempScale9VerticesVector[i] = toScale9Position(vertices[i], scale9Grid.y, scale9Grid.height, bounds.height,
+						tempScale9VerticesVector[i] = toScale9Position(vertices[i], scale9Grid.y, scale9Grid.height, bounds.y, bounds.height,
 							graphics.__owner.scaleY) / Math.abs(graphics.__owner.scaleY);
 					}
 					i++;
@@ -1016,10 +1016,10 @@ class Context3DGraphics
 
 								if (hasScale9Grid)
 								{
-									var scaledLeft = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-									var scaledTop = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-									var scaledRight = toScale9Position(c.x + c.width, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-									var scaledBottom = toScale9Position(c.y + c.height, scale9Grid.y, scale9Grid.height, bounds.height,
+									var scaledLeft = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+									var scaledTop = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+									var scaledRight = toScale9Position(c.x + c.width, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+									var scaledBottom = toScale9Position(c.y + c.height, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height,
 										graphics.__owner.scaleY);
 
 									x = scaledLeft / graphics.__owner.scaleX;
@@ -1228,7 +1228,7 @@ class Context3DGraphics
 		}
 	}
 
-	private static function toScale9Position(pos:Float, scale9Start:Float, scale9Center:Float, unscaledSize:Float, scale:Float):Float
+	private static function toScale9Position(pos:Float, scale9Start:Float, scale9Center:Float, unscaledStart:Float, unscaledSize:Float, scale:Float):Float
 	{
 		if (scale == 0.0)
 		{
@@ -1242,6 +1242,15 @@ class Context3DGraphics
 		{
 			scale = -scale;
 		}
+		// The object's local space does not necessarily start at 0 -- a symbol
+		// authored with an off-centre registration point has bounds beginning
+		// at a non-zero (often negative) x/y. pos and scale9Start are in that
+		// space, so rebase both onto the bounds origin before measuring the
+		// margins, then put the origin back on the way out. Measuring from 0
+		// instead mis-sizes the end margin by exactly unscaledStart and slides
+		// every interior slice boundary.
+		pos -= unscaledStart;
+		scale9Start -= unscaledStart;
 		var scale9End = unscaledSize - scale9Center - scale9Start;
 		var size = unscaledSize * scale;
 		var center = size - scale9Start - scale9End;
@@ -1250,25 +1259,25 @@ class Context3DGraphics
 			// start region
 			if (center < 0.0)
 			{
-				return pos * (scale9Start + scale9End + center) / (scale9Start + scale9End);
+				return pos * (scale9Start + scale9End + center) / (scale9Start + scale9End) + unscaledStart;
 			}
-			return pos;
+			return pos + unscaledStart;
 		}
 		if (pos >= (scale9Start + scale9Center))
 		{
 			// end region
 			if (center < 0.0)
 			{
-				return (scale9Start + (pos - scale9Start - scale9Center)) * (scale9Start + scale9End + center) / (scale9Start + scale9End);
+				return (scale9Start + (pos - scale9Start - scale9Center)) * (scale9Start + scale9End + center) / (scale9Start + scale9End) + unscaledStart;
 			}
-			return scale9Start + center + (pos - scale9Start - scale9Center);
+			return scale9Start + center + (pos - scale9Start - scale9Center) + unscaledStart;
 		}
 		// center region
 		if (center < 0.0)
 		{
-			return scale9Start * (scale9Start + scale9End + center) / (scale9Start + scale9End);
+			return scale9Start * (scale9Start + scale9End + center) / (scale9Start + scale9End) + unscaledStart;
 		}
-		return scale9Start + center * (pos - scale9Start) / scale9Center;
+		return scale9Start + center * (pos - scale9Start) / scale9Center + unscaledStart;
 	}
 }
 

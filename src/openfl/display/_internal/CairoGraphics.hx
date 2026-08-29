@@ -190,12 +190,12 @@ class CairoGraphics
 				#end
 				if (hasScale9Grid)
 				{
-					point.x = toScale9Position(point.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-					point.y = toScale9Position(point.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-					point2.x = toScale9Position(point2.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-					point2.y = toScale9Position(point2.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-					point3.x = toScale9Position(point3.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-					point3.y = toScale9Position(point3.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+					point.x = toScale9Position(point.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+					point.y = toScale9Position(point.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+					point2.x = toScale9Position(point2.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+					point2.y = toScale9Position(point2.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+					point3.x = toScale9Position(point3.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+					point3.y = toScale9Position(point3.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 				}
 
 				var dx = point3.x - point2.x;
@@ -235,10 +235,10 @@ class CairoGraphics
 				#end
 				if (hasScale9Grid)
 				{
-					point.x = toScale9Position(point.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-					point.y = toScale9Position(point.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-					point2.x = toScale9Position(point2.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-					point2.y = toScale9Position(point2.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+					point.x = toScale9Position(point.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+					point.y = toScale9Position(point.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+					point2.x = toScale9Position(point2.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+					point2.y = toScale9Position(point2.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 				}
 
 				point.x += graphics.__bounds.x;
@@ -281,7 +281,8 @@ class CairoGraphics
 	}
 
 	private static function drawRoundRect(x:Float, y:Float, width:Float, height:Float, ellipseWidth:Float, ellipseHeight:Null<Float>, ?scale9Grid:Rectangle,
-			?scale9UnscaledWidth:Float, ?scale9UnscaledHeight:Float, ?scaleX:Float, ?scaleY:Float):Void
+			?scale9UnscaledX:Float, ?scale9UnscaledY:Float, ?scale9UnscaledWidth:Float, ?scale9UnscaledHeight:Float,
+			?scaleX:Float, ?scaleY:Float):Void
 	{
 		if (ellipseHeight == null) ellipseHeight = ellipseWidth;
 
@@ -292,10 +293,10 @@ class CairoGraphics
 		if (ellipseHeight > height / 2) ellipseHeight = height / 2;
 		if (scale9Grid != null)
 		{
-			var scaledLeft = toScale9Position(x, scale9Grid.x, scale9Grid.width, scale9UnscaledWidth, scaleX);
-			var scaledTop = toScale9Position(y, scale9Grid.y, scale9Grid.height, scale9UnscaledHeight, scaleY);
-			var scaledRight = toScale9Position(x + width, scale9Grid.x, scale9Grid.width, scale9UnscaledWidth, scaleX);
-			var scaledBottom = toScale9Position(y + height, scale9Grid.y, scale9Grid.height, scale9UnscaledHeight, scaleY);
+			var scaledLeft = toScale9Position(x, scale9Grid.x - scale9UnscaledX, scale9Grid.width, 0.0, scale9UnscaledWidth, scaleX);
+			var scaledTop = toScale9Position(y, scale9Grid.y - scale9UnscaledY, scale9Grid.height, 0.0, scale9UnscaledHeight, scaleY);
+			var scaledRight = toScale9Position(x + width, scale9Grid.x - scale9UnscaledX, scale9Grid.width, 0.0, scale9UnscaledWidth, scaleX);
+			var scaledBottom = toScale9Position(y + height, scale9Grid.y - scale9UnscaledY, scale9Grid.height, 0.0, scale9UnscaledHeight, scaleY);
 
 			if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 			{
@@ -309,11 +310,11 @@ class CairoGraphics
 				applyScale9GridScaledY(scaledBottom);
 			}
 
-			var scaledLeftX = toScale9Position(x + ellipseWidth, scale9Grid.x, scale9Grid.width, scale9UnscaledWidth, scaleX);
-			var scaledTopY = toScale9Position(y + ellipseHeight, scale9Grid.y, scale9Grid.height, scale9UnscaledHeight, scaleY);
+			var scaledLeftX = toScale9Position(x + ellipseWidth, scale9Grid.x - scale9UnscaledX, scale9Grid.width, 0.0, scale9UnscaledWidth, scaleX);
+			var scaledTopY = toScale9Position(y + ellipseHeight, scale9Grid.y - scale9UnscaledY, scale9Grid.height, 0.0, scale9UnscaledHeight, scaleY);
 
-			var scaledRightX = toScale9Position(x + width - ellipseWidth, scale9Grid.x, scale9Grid.width, scale9UnscaledWidth, scaleX);
-			var scaledBottomY = toScale9Position(y + height - ellipseHeight, scale9Grid.y, scale9Grid.height, scale9UnscaledHeight, scaleY);
+			var scaledRightX = toScale9Position(x + width - ellipseWidth, scale9Grid.x - scale9UnscaledX, scale9Grid.width, 0.0, scale9UnscaledWidth, scaleX);
+			var scaledBottomY = toScale9Position(y + height - ellipseHeight, scale9Grid.y - scale9UnscaledY, scale9Grid.height, 0.0, scale9UnscaledHeight, scaleY);
 
 			cairo.moveTo(scaledLeftX, scaledTop);
 			cairo.lineTo(scaledRightX, scaledTop);
@@ -365,7 +366,7 @@ class CairoGraphics
 		strokeCommands.clear();
 	}
 
-	private static function toScale9Position(pos:Float, scale9Start:Float, scale9Center:Float, unscaledSize:Float, scale:Float):Float
+	private static function toScale9Position(pos:Float, scale9Start:Float, scale9Center:Float, unscaledStart:Float, unscaledSize:Float, scale:Float):Float
 	{
 		if (scale == 0.0)
 		{
@@ -379,6 +380,15 @@ class CairoGraphics
 		{
 			scale = -scale;
 		}
+		// The object's local space does not necessarily start at 0 -- a symbol
+		// authored with an off-centre registration point has bounds beginning
+		// at a non-zero (often negative) x/y. pos and scale9Start are in that
+		// space, so rebase both onto the bounds origin before measuring the
+		// margins, then put the origin back on the way out. Measuring from 0
+		// instead mis-sizes the end margin by exactly unscaledStart and slides
+		// every interior slice boundary.
+		pos -= unscaledStart;
+		scale9Start -= unscaledStart;
 		var scale9End = unscaledSize - scale9Center - scale9Start;
 		var size = unscaledSize * scale;
 		var center = size - scale9Start - scale9End;
@@ -387,25 +397,25 @@ class CairoGraphics
 			// start region
 			if (center < 0.0)
 			{
-				return pos * (scale9Start + scale9End + center) / (scale9Start + scale9End);
+				return pos * (scale9Start + scale9End + center) / (scale9Start + scale9End) + unscaledStart;
 			}
-			return pos;
+			return pos + unscaledStart;
 		}
 		if (pos >= (scale9Start + scale9Center))
 		{
 			// end region
 			if (center < 0.0)
 			{
-				return (scale9Start + (pos - scale9Start - scale9Center)) * (scale9Start + scale9End + center) / (scale9Start + scale9End);
+				return (scale9Start + (pos - scale9Start - scale9Center)) * (scale9Start + scale9End + center) / (scale9Start + scale9End) + unscaledStart;
 			}
-			return scale9Start + center + (pos - scale9Start - scale9Center);
+			return scale9Start + center + (pos - scale9Start - scale9Center) + unscaledStart;
 		}
 		// center region
 		if (center < 0.0)
 		{
-			return scale9Start * (scale9Start + scale9End + center) / (scale9Start + scale9End);
+			return scale9Start * (scale9Start + scale9End + center) / (scale9Start + scale9End) + unscaledStart;
 		}
-		return scale9Start + center * (pos - scale9Start) / scale9Center;
+		return scale9Start + center * (pos - scale9Start) / scale9Center + unscaledStart;
 	}
 
 	private static function applyScale9GridUnscaledX(x:Float):Void
@@ -797,12 +807,12 @@ class CairoGraphics
 
 					if (hasScale9Grid)
 					{
-						var scaledControlX1 = toScale9Position(c.controlX1, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledControlY1 = toScale9Position(c.controlY1, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-						var scaledControlX2 = toScale9Position(c.controlX2, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledControlY2 = toScale9Position(c.controlY2, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-						var scaledAnchorX = toScale9Position(c.anchorX, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledAnchorY = toScale9Position(c.anchorY, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledControlX1 = toScale9Position(c.controlX1, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledControlY1 = toScale9Position(c.controlY1, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+						var scaledControlX2 = toScale9Position(c.controlX2, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledControlY2 = toScale9Position(c.controlY2, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+						var scaledAnchorX = toScale9Position(c.anchorX, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledAnchorY = toScale9Position(c.anchorY, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
@@ -845,10 +855,10 @@ class CairoGraphics
 
 					if (hasScale9Grid)
 					{
-						var scaledControlX = toScale9Position(c.controlX, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledControlY = toScale9Position(c.controlY, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-						var scaledAnchorX = toScale9Position(c.anchorX, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledAnchorY = toScale9Position(c.anchorY, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledControlX = toScale9Position(c.controlX, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledControlY = toScale9Position(c.controlY, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+						var scaledAnchorX = toScale9Position(c.anchorX, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledAnchorY = toScale9Position(c.anchorY, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
@@ -877,10 +887,10 @@ class CairoGraphics
 
 					if (hasScale9Grid)
 					{
-						var scaledLeft = toScale9Position(c.x - c.radius, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledTop = toScale9Position(c.y - c.radius, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-						var scaledRight = toScale9Position(c.x + c.radius, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledBottom = toScale9Position(c.y + c.radius, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledLeft = toScale9Position(c.x - c.radius, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledTop = toScale9Position(c.y - c.radius, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+						var scaledRight = toScale9Position(c.x + c.radius, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledBottom = toScale9Position(c.y + c.radius, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
@@ -930,10 +940,10 @@ class CairoGraphics
 					{
 						// TODO: this is not how Flash behaves!
 						// Flash seems to use multiple curves instead
-						var scaledLeft = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledTop = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-						var scaledRight = toScale9Position(c.x + c.width, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledBottom = toScale9Position(c.y + c.height, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledLeft = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledTop = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+						var scaledRight = toScale9Position(c.x + c.width, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledBottom = toScale9Position(c.y + c.height, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
@@ -984,7 +994,7 @@ class CairoGraphics
 				case DRAW_ROUND_RECT:
 					var c = data.readDrawRoundRect();
 					hasPath = true;
-					drawRoundRect(c.x - offsetX, c.y - offsetY, c.width, c.height, c.ellipseWidth, c.ellipseHeight, scale9Grid, bounds.width, bounds.height,
+					drawRoundRect(c.x - offsetX, c.y - offsetY, c.width, c.height, c.ellipseWidth, c.ellipseHeight, scale9Grid, bounds.x, bounds.y, bounds.width, bounds.height,
 						graphics.__owner.scaleX, graphics.__owner.scaleY);
 
 				case LINE_TO:
@@ -993,8 +1003,8 @@ class CairoGraphics
 
 					if (hasScale9Grid)
 					{
-						var scaledX = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledY = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledX = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledY = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
@@ -1035,8 +1045,8 @@ class CairoGraphics
 
 					if (hasScale9Grid)
 					{
-						var scaledX = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledY = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledX = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledY = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
@@ -1478,12 +1488,12 @@ class CairoGraphics
 
 						if (hasScale9Grid)
 						{
-							var scaledX1 = toScale9Position(v[iax], scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-							var scaledY1 = toScale9Position(v[iay], scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-							var scaledX2 = toScale9Position(v[ibx], scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-							var scaledY2 = toScale9Position(v[iby], scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-							var scaledX3 = toScale9Position(v[icx], scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-							var scaledY3 = toScale9Position(v[icy], scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+							var scaledX1 = toScale9Position(v[iax], scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+							var scaledY1 = toScale9Position(v[iay], scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+							var scaledX2 = toScale9Position(v[ibx], scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+							var scaledY2 = toScale9Position(v[iby], scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+							var scaledX3 = toScale9Position(v[icx], scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+							var scaledY3 = toScale9Position(v[icy], scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 							if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 							{
@@ -1643,10 +1653,10 @@ class CairoGraphics
 
 					if (hasScale9Grid)
 					{
-						var scaledLeft = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledTop = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
-						var scaledRight = toScale9Position(c.x + c.width, scale9Grid.x, scale9Grid.width, bounds.width, graphics.__owner.scaleX);
-						var scaledBottom = toScale9Position(c.y + c.height, scale9Grid.y, scale9Grid.height, bounds.height, graphics.__owner.scaleY);
+						var scaledLeft = toScale9Position(c.x, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledTop = toScale9Position(c.y, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
+						var scaledRight = toScale9Position(c.x + c.width, scale9Grid.x, scale9Grid.width, bounds.x, bounds.width, graphics.__owner.scaleX);
+						var scaledBottom = toScale9Position(c.y + c.height, scale9Grid.y, scale9Grid.height, bounds.y, bounds.height, graphics.__owner.scaleY);
 
 						if ((fillScale9Bounds != null && bitmapFill != null) || (strokeScale9Bounds != null && bitmapStroke != null))
 						{
