@@ -40,7 +40,7 @@ class Font #if lime extends LimeFont #end
 	public var fontType:FontType;
 
 	@:noCompletion private static var __fontByName:Map<String, Font> = new Map();
-	#if openfl_case_insensitive_font_match
+	#if !openfl_case_sensitive_font_match
 	@:noCompletion private static var __fontByLowerName:Map<String, Font> = new Map();
 	#end
 	@:noCompletion private static var __registeredFonts:Array<Font> = new Array();
@@ -272,16 +272,15 @@ class Font #if lime extends LimeFont #end
 	}
 
 	/**
-		Records `font` under its `fontName`. With `openfl_case_insensitive_font_match`
-		defined it is also recorded under the lowercased name, so a lookup that
-		differs only in case still finds it. Browsers match CSS font families
-		case-insensitively, so on html5 a case-only mismatch would otherwise draw
-		the right glyphs while layout silently used fallback metrics.
+		Records `font` under its `fontName`, and also under the lowercased name so a
+		lookup that differs only in case still finds it, as Flash Player does for
+		embedded fonts. Define `openfl_case_sensitive_font_match` to require an
+		exact match instead.
 	**/
 	@:noCompletion private static function __registerByName(font:Font):Void
 	{
 		__fontByName[font.fontName] = font;
-		#if openfl_case_insensitive_font_match
+		#if !openfl_case_sensitive_font_match
 		if (font.fontName != null) __fontByLowerName[font.fontName.toLowerCase()] = font;
 		#end
 	}
@@ -290,7 +289,7 @@ class Font #if lime extends LimeFont #end
 	@:noCompletion private static function __getByName(name:String):Font
 	{
 		var font = __fontByName.get(name);
-		#if openfl_case_insensitive_font_match
+		#if !openfl_case_sensitive_font_match
 		if (font == null && name != null) font = __fontByLowerName.get(name.toLowerCase());
 		#end
 		return font;
@@ -303,7 +302,7 @@ class Font #if lime extends LimeFont #end
 
 	@:noCompletion private static inline function __namesMatch(a:String, b:String):Bool
 	{
-		#if openfl_case_insensitive_font_match
+		#if !openfl_case_sensitive_font_match
 		return a == b || (a != null && b != null && a.toLowerCase() == b.toLowerCase());
 		#else
 		return a == b;
