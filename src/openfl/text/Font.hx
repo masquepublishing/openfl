@@ -42,6 +42,9 @@ class Font #if lime extends LimeFont #end
 	public var fontType:FontType;
 
 	@:noCompletion private static var __fontByName:Map<String, Font> = new Map();
+	#if !openfl_case_sensitive_font_match
+	@:noCompletion private static var __fontByLowerName:Map<String, Font> = new Map();
+	#end
 	@:noCompletion private static var __registeredFonts:Array<Font> = new Array();
 
 	@:noCompletion private var __initialized:Bool;
@@ -284,8 +287,46 @@ class Font #if lime extends LimeFont #end
 			}*/
 
 			__registeredFonts.push(instance);
-			__fontByName[instance.fontName] = instance;
+			__registerByName(instance);
 		}
+	}
+
+	/**
+		Records `font` under its `fontName`, and also under the lowercased name so a
+		lookup that differs only in case still finds it, as Flash Player does for
+		embedded fonts. Define `openfl_case_sensitive_font_match` to require an
+		exact match instead.
+	**/
+	@:noCompletion private static function __registerByName(font:Font):Void
+	{
+		__fontByName[font.fontName] = font;
+		#if !openfl_case_sensitive_font_match
+		if (font.fontName != null) __fontByLowerName[font.fontName.toLowerCase()] = font;
+		#end
+	}
+
+	/** An exact match wins; the case-insensitive match is only a fallback. **/
+	@:noCompletion private static function __getByName(name:String):Font
+	{
+		var font = __fontByName.get(name);
+		#if !openfl_case_sensitive_font_match
+		if (font == null && name != null) font = __fontByLowerName.get(name.toLowerCase());
+		#end
+		return font;
+	}
+
+	@:noCompletion private static inline function __hasName(name:String):Bool
+	{
+		return __getByName(name) != null;
+	}
+
+	@:noCompletion private static inline function __namesMatch(a:String, b:String):Bool
+	{
+		#if !openfl_case_sensitive_font_match
+		return a == b || (a != null && b != null && a.toLowerCase() == b.toLowerCase());
+		#else
+		return a == b;
+		#end
 	}
 
 	#if lime

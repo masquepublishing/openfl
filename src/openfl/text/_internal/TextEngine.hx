@@ -206,13 +206,13 @@ class TextEngine
 	private static function findFont(name:String):Font
 	{
 		#if (js && html5)
-		return Font.__fontByName.get(name);
+		return Font.__getByName(name);
 		#elseif lime_cffi
 		for (registeredFont in Font.__registeredFonts)
 		{
 			if (registeredFont == null) continue;
 
-			if (registeredFont.fontName == name
+			if (Font.__namesMatch(registeredFont.fontName, name)
 				|| (registeredFont.__fontPath != null
 					&& (registeredFont.__fontPath == name || registeredFont.__fontPathWithoutDirectory == name)))
 			{
@@ -232,7 +232,7 @@ class TextEngine
 		if (font != null)
 		{
 			Font.__registeredFonts.push(font);
-			Font.__fontByName[font.fontName] = font;
+			Font.__registerByName(font);
 			return font;
 		}
 		#end
@@ -249,15 +249,15 @@ class TextEngine
 		if (fontName == null) fontName = "_serif";
 		var fontNamePrefix = StringTools.replace(StringTools.replace(fontName, " Normal", ""), " Regular", "");
 
-		if (bold && italic && Font.__fontByName.exists(fontNamePrefix + " Bold Italic"))
+		if (bold && italic && Font.__hasName(fontNamePrefix + " Bold Italic"))
 		{
 			return findFont(fontNamePrefix + " Bold Italic");
 		}
-		else if (bold && Font.__fontByName.exists(fontNamePrefix + " Bold"))
+		else if (bold && Font.__hasName(fontNamePrefix + " Bold"))
 		{
 			return findFont(fontNamePrefix + " Bold");
 		}
-		else if (italic && Font.__fontByName.exists(fontNamePrefix + " Italic"))
+		else if (italic && Font.__hasName(fontNamePrefix + " Italic"))
 		{
 			return findFont(fontNamePrefix + " Italic");
 		}
@@ -549,18 +549,18 @@ class TextEngine
 		if (fontName == null) fontName = "_serif";
 		var fontNamePrefix = StringTools.replace(StringTools.replace(fontName, " Normal", ""), " Regular", "");
 
-		if (bold && italic && Font.__fontByName.exists(fontNamePrefix + " Bold Italic"))
+		if (bold && italic && Font.__hasName(fontNamePrefix + " Bold Italic"))
 		{
 			fontName = fontNamePrefix + " Bold Italic";
 			bold = false;
 			italic = false;
 		}
-		else if (bold && Font.__fontByName.exists(fontNamePrefix + " Bold"))
+		else if (bold && Font.__hasName(fontNamePrefix + " Bold"))
 		{
 			fontName = fontNamePrefix + " Bold";
 			bold = false;
 		}
-		else if (italic && Font.__fontByName.exists(fontNamePrefix + " Italic"))
+		else if (italic && Font.__hasName(fontNamePrefix + " Italic"))
 		{
 			fontName = fontNamePrefix + " Italic";
 			italic = false;
