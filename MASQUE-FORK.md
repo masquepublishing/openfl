@@ -24,8 +24,17 @@ Games consume this through `project.xml`, not by hand:
 
 ## What is on `9.5.2-masque`
 
-Tag `9.5.2` plus three commits, newest first:
+Tag `9.5.2` plus five commits, newest first:
 
+- **`9f8cfee35`, `178c1ccff` — embedded font names match case-insensitively.**
+  Font lookup was exact-match on `fontName`, while browsers match CSS font
+  families case-insensitively, so on html5 a name differing only in case drew
+  the right glyphs but laid out with generic metrics (ascent 1.0, descent
+  0.185 em). Flash Player resolves embedded names case-insensitively, so that
+  is now the default; exact matches still win. Define
+  `openfl_case_sensitive_font_match` to restore exact-only lookup.
+  `178c1ccff` added the behaviour behind an opt-in define and `9f8cfee35`
+  made it the default, so treat the pair as one change.
 - **`0d6f9ea2f` — scale9Grid on objects whose local origin is not (0, 0).**
   `toScale9Position()` measured slice margins from 0, but its coordinates live
   in the object's local space, which begins at `bounds.x`/`bounds.y`. Adds an
@@ -56,6 +65,10 @@ it in **their** idiom rather than reapplying `0d6f9ea2f`.
 
 `6b8ef09f7` is submitted upstream as a pull request from
 `bugfix/scale9grid-negative-scale`. Carry it until that lands, then drop it.
+
+`9f8cfee35` and `178c1ccff` are rebased onto `develop` as the single commit
+`3ee450327` on `bugfix/flash-font-name-matching`, for an upstream pull
+request. Carry the pair until that lands, then drop both.
 
 `8f137075d` has not been submitted upstream and needs its own assessment; it
 predates the two fixes above and was written for a different symptom.
