@@ -295,9 +295,13 @@ abstract Vector<T>(IVector<T>)
 	/**
 		Iterator
 	**/
-	@:noCompletion @:dox(hide) public inline function iterator():Iterator<T>
+	// Iterates through IVector's length and get() rather than the implementation's
+	// __array.iterator(): with an inline iterator a `for (x in vector)` allocates no
+	// iterator object and makes no dynamic calls through the Iterator<T> structure.
+	// It visits the same elements: every IVector returns __array.length and __array[i].
+	@:noCompletion @:dox(hide) public inline function iterator():VectorIndexIterator<T>
 	{
-		return this.iterator();
+		return new VectorIndexIterator<T>(this);
 	}
 
 	/**
@@ -2090,6 +2094,29 @@ abstract Vector<T>(IVector<T>)
 
 	@:noCompletion private var __tempIndex:Int;
 }
+
+@SuppressWarnings("checkstyle:FieldDocComment")
+@:dox(hide) private class VectorIndexIterator<T>
+{
+	@:noCompletion private var index:Int;
+	@:noCompletion private var vector:IVector<T>;
+
+	public inline function new(vector:IVector<T>)
+	{
+		this.vector = vector;
+		index = 0;
+	}
+
+	public inline function hasNext():Bool
+	{
+		return index < vector.length;
+	}
+
+	public inline function next():T
+	{
+		return vector.get(index++);
+	}
+}
 #else
 @SuppressWarnings("checkstyle:FieldDocComment")
 abstract Vector<T>(VectorData<T>) from VectorData<T>
@@ -2152,10 +2179,10 @@ abstract Vector<T>(VectorData<T>) from VectorData<T>
 		}
 	}
 
-	public inline function iterator():Iterator<T>
+	// The concrete iterator, inline throughout, so `for (x in vector)` allocates nothing
+	public inline function iterator():VectorIterator<T>
 	{
-		// return this.iterator ();
-		return new VectorIterator(this);
+		return new VectorIterator<T>(this);
 	}
 
 	public inline function join(sep:String = ","):String
@@ -2638,18 +2665,18 @@ abstract Vector<T>(VectorData<T>) from VectorData<T>
 	@:noCompletion private var index:Int;
 	@:noCompletion private var vector:Vector<T>;
 
-	public function new(vector:Vector<T>)
+	public inline function new(vector:Vector<T>)
 	{
 		this.vector = vector;
 		index = -1;
 	}
 
-	public function hasNext():Bool
+	public inline function hasNext():Bool
 	{
 		return index < vector.length - 1;
 	}
 
-	public function next():T
+	public inline function next():T
 	{
 		index++;
 		return vector[index];
@@ -2736,7 +2763,10 @@ abstract Vector<T>(VectorData<T>)
 		#end
 	}
 
-	public inline function iterator():Iterator<T>
+	// Returns the concrete iterator, whose constructor and methods are inline, so a
+	// `for (x in vector)` compiles to an index loop: no iterator object is allocated
+	// and hasNext()/next() are not dynamic calls through the Iterator<T> structure.
+	public inline function iterator():VectorDataIterator<T>
 	{
 		return new VectorDataIterator<T>(this);
 	}
@@ -2896,18 +2926,18 @@ abstract Vector<T>(VectorData<T>)
 	@:noCompletion private var index:Int;
 	@:noCompletion private var vectorData:VectorData<T>;
 
-	public function new(data:VectorData<T>)
+	public inline function new(data:VectorData<T>)
 	{
 		index = 0;
 		vectorData = data;
 	}
 
-	public function hasNext():Bool
+	public inline function hasNext():Bool
 	{
 		return index < vectorData.length;
 	}
 
-	public function next():T
+	public inline function next():T
 	{
 		return vectorData[index++];
 	}
