@@ -48,30 +48,27 @@ Tag `9.5.2` plus five commits, newest first:
 
 ## Read this before moving off 9.5.2
 
-**Drop `0d6f9ea2f`. Do not rebase it forward.**
+**All three scale9Grid commits drop at the next base move. Upstream has an
+equivalent for each; do not rebase any of them forward.** Checked 2026-12-04
+against `develop` and `9.6.0-dev` by reading the code, not by rendering:
 
-Upstream fixed the same defect independently, in a different shape:
-`570d05705` on `develop` rebases the grid at each call site
-(`scale9Grid.x - bounds.x`) instead of adding a parameter. The two approaches
-are individually correct and mutually incompatible — carrying ours forward
-fights theirs and produces conflicts in every touched call site.
+| Ours | Upstream replacement |
+|---|---|
+| `8f137075d` clipping | `caffa4277` (closes #2861). Same result in the default config: both size a scale9Grid object from `abs(__owner.scaleX/Y) * pixelRatio` in `Graphics.__update()`. They differ only under `openfl_force_hw_graphics` and `openfl_legacy_scale9grid`, which no Masque project sets. |
+| `6b8ef09f7` mirror | `64399c706`, our pull request #2890 as Josh landed it. |
+| `0d6f9ea2f` origin | `570d05705` plus the #2892 series (`1599eeb33`, `a50ddcde3`, `add673b02`, `b6cb2af59`, `f0242e4d0`, `288f0a75a`). Upstream rebases the grid at each call site (`scale9Grid.x - bounds.x`) instead of adding a parameter; every `toScale9Position()` call in Cairo, Canvas and Context3D graphics is rebased. Ours is incompatible with that shape and conflicts at every site. |
 
-One caveat before assuming the problem is solved upstream: as of `develop`
-`6907b7dbe`, their fix covers `drawCircle`, `drawEllipse` and `drawRoundRect`
-only. The 32 call sites in `playCommands()` and 10 in `createGradientPattern()`
-were still unrebased, so a symbol whose bounds do not start at (0, 0) can still
-drift. Re-check that on whatever revision you land on; if the gap remains, fix
-it in **their** idiom rather than reapplying `0d6f9ea2f`.
+Do not cherry-pick the upstream commits onto `9.5.2` as a short list: they sit
+on later `develop` commits that touch the same four graphics files and conflict.
+Move the base instead.
 
-`6b8ef09f7` is submitted upstream as a pull request from
-`bugfix/scale9grid-negative-scale`. Carry it until that lands, then drop it.
+**Carry `9f8cfee35` and `178c1ccff`.** The font-match pair is not upstream. It
+is rebased onto `develop` as `3ee450327` on `bugfix/flash-font-name-matching`
+for a pull request; drop the pair only once that lands.
 
-`9f8cfee35` and `178c1ccff` are rebased onto `develop` as the single commit
-`3ee450327` on `bugfix/flash-font-name-matching`, for an upstream pull
-request. Carry the pair until that lands, then drop both.
-
-`8f137075d` has not been submitted upstream and needs its own assessment; it
-predates the two fixes above and was written for a different symptom.
+The inline Vector iterator commits on `masque/vector-inline-iterator`
+(`b1883098e`, `c3cb2cdbf`) are cherry-picks of upstream `7897ff41c` and
+`80d02e9f2`, which are on `9.6.0-dev`. They drop out on any base that has them.
 
 ## Keeping the fork current
 
