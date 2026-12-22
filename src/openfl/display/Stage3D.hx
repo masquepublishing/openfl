@@ -107,6 +107,7 @@ class Stage3D extends EventDispatcher
 	@:noCompletion private var __height:Int;
 	@:noCompletion private var __indexBuffer:IndexBuffer3D;
 	@:noCompletion private var __projectionTransform:Matrix3D;
+	@:noCompletion private var __renderedVisible:Bool;
 	@:noCompletion private var __renderTransform:Matrix3D;
 	@:noCompletion private var __stage:Stage;
 	@:noCompletion private var __vertexBuffer:VertexBuffer3D;
@@ -150,6 +151,7 @@ class Stage3D extends EventDispatcher
 		__y = 0;
 
 		visible = true;
+		__renderedVisible = true;
 
 		if (stage.stageWidth > 0 && stage.stageHeight > 0)
 		{
@@ -298,6 +300,25 @@ class Stage3D extends EventDispatcher
 	public function requestContext3DMatchingProfiles(profiles:Vector<Context3DProfile>):Void
 	{
 		requestContext3D();
+	}
+
+	/**
+		Whether this Stage3D has presented a new frame, or been shown or hidden,
+		since the last call. Clears that state, so call it once per stage render.
+	**/
+	@:noCompletion private function __consumeChanges():Bool
+	{
+		var changed = (visible != __renderedVisible);
+		__renderedVisible = visible;
+
+		// A shared context is the stage's own, and the stage clears its flag
+		if (context3D != null && context3D != __stage.context3D && context3D.__present)
+		{
+			context3D.__present = false;
+			changed = true;
+		}
+
+		return changed;
 	}
 
 	@:noCompletion private function __createContext():Void
@@ -486,6 +507,7 @@ class Stage3D extends EventDispatcher
 		__renderTransform.identity();
 		__renderTransform.appendTranslation(__x * pixelRatio, __y * pixelRatio, 0);
 		__renderTransform.append(__projectionTransform);
+		__stage.__renderDirty = true;
 		return value;
 	}
 
@@ -502,6 +524,7 @@ class Stage3D extends EventDispatcher
 		__renderTransform.identity();
 		__renderTransform.appendTranslation(__x * pixelRatio, __y * pixelRatio, 0);
 		__renderTransform.append(__projectionTransform);
+		__stage.__renderDirty = true;
 		return value;
 	}
 }
