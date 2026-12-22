@@ -24,8 +24,17 @@ Games consume this through `project.xml`, not by hand:
 
 ## What is on `9.5.2-masque`
 
-Tag `9.5.2` plus five commits, newest first:
+Tag `9.5.2` plus seven commits, newest first:
 
+- **`70211ad98`, `d0f391d6d` — skip idle Stage3D frames, opt-in.** Stock OpenFL
+  recomposites every Stage3D each frame, which also redraws the whole display
+  list, even when Starling drew nothing. Define `openfl_stage3d_skip_idle` in
+  `project.xml` to composite only when a Stage3D has presented, moved, or been
+  shown or hidden, or when the display list is redrawn anyway. With it on,
+  hiding a Stage3D also clears its last picture. It is off by default because
+  an app that draws without calling `present()` would freeze, and because idle
+  frames cancel `window.onRender`. Without the define the generated code
+  matches stock. Treat the pair as one change.
 - **`9f8cfee35`, `178c1ccff` — embedded font names match case-insensitively.**
   Font lookup was exact-match on `fontName`, while browsers match CSS font
   families case-insensitively, so on html5 a name differing only in case drew
@@ -65,6 +74,9 @@ Move the base instead.
 **Carry `9f8cfee35` and `178c1ccff`.** The font-match pair is not upstream. It
 is rebased onto `develop` as `3ee450327` on `bugfix/flash-font-name-matching`
 for a pull request; drop the pair only once that lands.
+
+**Carry `d0f391d6d` and `70211ad98` too.** The idle Stage3D skip is not
+upstream, and `develop` has the same loop in `Stage.__render()`.
 
 The inline Vector iterator commits on `masque/vector-inline-iterator`
 (`b1883098e`, `c3cb2cdbf`) are cherry-picks of upstream `7897ff41c` and
