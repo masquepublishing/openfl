@@ -2330,6 +2330,7 @@ class Stage extends DisplayObjectContainer #if lime implements IModule #end
 		{
 			if (context3D != null)
 			{
+				#if openfl_stage3d_skip_idle
 				// The Stage3Ds and the display list share one back buffer, so
 				// compositing a Stage3D means redrawing the display list too.
 				// Skip both when neither has changed.
@@ -2350,6 +2351,16 @@ class Stage extends DisplayObjectContainer #if lime implements IModule #end
 
 				#if !openfl_disable_display_render
 				if (shouldComposite || context3D.__present) shouldRender = true;
+				#end
+				#else
+				for (stage3D in stage3Ds)
+				{
+					context3D.__renderStage3D(stage3D);
+				}
+
+				#if !openfl_disable_display_render
+				if (context3D.__present) shouldRender = true;
+				#end
 				#end
 			}
 

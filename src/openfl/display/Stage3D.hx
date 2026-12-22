@@ -107,7 +107,9 @@ class Stage3D extends EventDispatcher
 	@:noCompletion private var __height:Int;
 	@:noCompletion private var __indexBuffer:IndexBuffer3D;
 	@:noCompletion private var __projectionTransform:Matrix3D;
+	#if openfl_stage3d_skip_idle
 	@:noCompletion private var __renderedVisible:Bool;
+	#end
 	@:noCompletion private var __renderTransform:Matrix3D;
 	@:noCompletion private var __stage:Stage;
 	@:noCompletion private var __vertexBuffer:VertexBuffer3D;
@@ -151,7 +153,9 @@ class Stage3D extends EventDispatcher
 		__y = 0;
 
 		visible = true;
+		#if openfl_stage3d_skip_idle
 		__renderedVisible = true;
+		#end
 
 		if (stage.stageWidth > 0 && stage.stageHeight > 0)
 		{
@@ -302,6 +306,7 @@ class Stage3D extends EventDispatcher
 		requestContext3D();
 	}
 
+	#if openfl_stage3d_skip_idle
 	/**
 		Whether this Stage3D has presented a new frame, or been shown or hidden,
 		since the last call. Clears that state, so call it once per stage render.
@@ -320,6 +325,7 @@ class Stage3D extends EventDispatcher
 
 		return changed;
 	}
+	#end
 
 	@:noCompletion private function __createContext():Void
 	{
@@ -507,7 +513,9 @@ class Stage3D extends EventDispatcher
 		__renderTransform.identity();
 		__renderTransform.appendTranslation(__x * pixelRatio, __y * pixelRatio, 0);
 		__renderTransform.append(__projectionTransform);
+		#if openfl_stage3d_skip_idle
 		__stage.__renderDirty = true;
+		#end
 		return value;
 	}
 
@@ -524,7 +532,9 @@ class Stage3D extends EventDispatcher
 		__renderTransform.identity();
 		__renderTransform.appendTranslation(__x * pixelRatio, __y * pixelRatio, 0);
 		__renderTransform.append(__projectionTransform);
+		#if openfl_stage3d_skip_idle
 		__stage.__renderDirty = true;
+		#end
 		return value;
 	}
 }
