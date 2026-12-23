@@ -24,11 +24,11 @@ Games consume this through `project.xml`, not by hand:
 
 ## What is on `9.5.2-masque`
 
-Tag `9.5.2` plus nine commits, newest first:
+Tag `9.5.2` plus ten commits, newest first:
 
-- **`363b875ae`, `b72df9ca4` — recover from a WebGL context loss.** Stock OpenFL
-  keeps three kinds of GL object from the lost context, so the display list went
-  blank, or black after the next redraw. Each is now rebuilt when its context is
+- **`566705452`, `363b875ae`, `b72df9ca4` — recover from a WebGL context loss.**
+  Stock OpenFL keeps five kinds of GL object from the lost context, so the
+  display list went blank, or black after the next redraw. Each is now rebuilt when its context is
   not the current one:
   - the static default shaders (`OpenGLRenderer`, `Shader`). `363b875ae` replaced
     our version of this part with upstream's, copied from `ca023f9ed`
@@ -36,8 +36,9 @@ Tag `9.5.2` plus nine commits, newest first:
     was left out.
   - the hardware `cacheAsBitmap` renderer (`DisplayObjectRenderer`), ours.
   - the `Graphics` buffers (`Context3DGraphics`), ours.
-
-  `Tilemap` and `Video` have the same flaw and are not fixed.
+  - the `Tilemap` buffer (`Context3DTilemap`) and the `Video` texture
+    (`Video`), ours. Left stale, these two overwrite other objects' vertices
+    or pictures: Pool's ball tray was distorted after a loss.
 - **`70211ad98`, `d0f391d6d` — skip idle Stage3D frames, opt-in.** Stock OpenFL
   recomposites every Stage3D each frame, which also redraws the whole display
   list, even when Starling drew nothing. Define `openfl_stage3d_skip_idle` in
@@ -87,15 +88,17 @@ Move the base instead.
 is rebased onto `develop` as `3ee450327` on `bugfix/flash-font-name-matching`
 for a pull request; drop the pair only once that lands.
 
-**Carry `d0f391d6d` and `70211ad98` too.** The idle Stage3D skip is not
-upstream, and `develop` has the same loop in `Stage.__render()`.
+**Carry `d0f391d6d` and `70211ad98` too**, until openfl/openfl#2994 lands. That
+version also ignores moves and hides when `openfl_share_context` is set, where
+ours blanks the Stage3D. No Masque project sets it.
 
 **Carry part of the context loss fix.** Checked 2026-12-22 by reading the code:
 
 - Shader part (`363b875ae`): already on `9.6.0-dev` in `ca023f9ed`, so drop it on
   that base. It is not on `develop`.
-- `DisplayObjectRenderer` and `Context3DGraphics` parts of `b72df9ca4`: on
-  neither branch, so carry them. The shader part alone is not enough: a
+- `DisplayObjectRenderer` and `Context3DGraphics` parts of `b72df9ca4`, and all
+  of `566705452`: on neither branch, so carry them until openfl/openfl#2993
+  lands. The shader part alone is not enough: a
   redrawn `cacheAsBitmap` object still blanked the display list.
 
 The inline Vector iterator commits on `masque/vector-inline-iterator`
