@@ -24,8 +24,15 @@ Games consume this through `project.xml`, not by hand:
 
 ## What is on `9.5.2-masque`
 
-Tag `9.5.2` plus seven commits, newest first:
+Tag `9.5.2` plus eight commits, newest first:
 
+- **`b72df9ca4` — recover from a WebGL context loss.**
+  Stock OpenFL keeps three kinds of GL object from the lost context: the static
+  default shaders (`OpenGLRenderer`), the hardware `cacheAsBitmap` renderer
+  (`DisplayObjectRenderer`) and the `Graphics` buffers (`Context3DGraphics`).
+  The display list went blank, or black after the next redraw. Each is now
+  rebuilt when its context is not the current one. `Tilemap` and `Video` have
+  the same flaw and are not fixed.
 - **`70211ad98`, `d0f391d6d` — skip idle Stage3D frames, opt-in.** Stock OpenFL
   recomposites every Stage3D each frame, which also redraws the whole display
   list, even when Starling drew nothing. Define `openfl_stage3d_skip_idle` in
@@ -77,6 +84,9 @@ for a pull request; drop the pair only once that lands.
 
 **Carry `d0f391d6d` and `70211ad98` too.** The idle Stage3D skip is not
 upstream, and `develop` has the same loop in `Stage.__render()`.
+
+**Carry `b72df9ca4` too.** The context loss fix is not upstream: `develop` still has the
+`TODO: Change of GL context?` comments in `OpenGLRenderer` (checked 2026-12-22).
 
 The inline Vector iterator commits on `masque/vector-inline-iterator`
 (`b1883098e`, `c3cb2cdbf`) are cherry-picks of upstream `7897ff41c` and
